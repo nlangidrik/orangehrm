@@ -69,4 +69,11 @@ RUN { \
 		a2enmod rewrite; \
 	fi;
 
+COPY docker-entrypoint-ohrm.sh /usr/local/bin/docker-entrypoint-ohrm
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint-ohrm \
+	&& chmod +x /usr/local/bin/docker-entrypoint-ohrm
+
+ENTRYPOINT ["docker-entrypoint-ohrm"]
+CMD ["apache2-foreground"]
+
 VOLUME ["/var/www/html"]

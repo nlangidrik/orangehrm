@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: orangehrm-mysql
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-orangehrm}
+      MYSQL_USER: ${MYSQL_USER:-orangehrm}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-orangehrm}
+    volumes:
+      - orangehrm_mysql:/var/lib/mysql
+    networks:
+      - orangehrm
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  orangehrm:
+    build:
+      context: .
+    container_name: orangehrm
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - orangehrm_data:/var/www/html
+    networks:
+      - orangehrm
+
+volumes:
+  orangehrm_mysql:
+  orangehrm_data:
+
+networks:
+  orangehrm:
+    name: orangehrm
